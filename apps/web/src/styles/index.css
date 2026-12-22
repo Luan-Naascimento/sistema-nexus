@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+
+/* Telas altas o bastante para mostrar a ilustração do painel de marca. */
+@custom-variant tall (@media (min-height: 860px));
+
+/*
+ * Tokens do Figma (arquivo "CRM Academia - Painel administrativo").
+ * `faint` serve só para decoração sobre fundo claro (não passa no contraste
+ * mínimo para texto). `on-ink` é o texto secundário sobre o fundo escuro.
+ */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #101c33;
+  --color-body: #172033;
+  --color-muted: #5d6779;
+  --color-faint: #9aa3b2;
+  --color-on-ink: #b6c0d3;
+  --color-line: #e1e4ea;
+  --color-line-strong: #c9d0dc;
+  --color-soft: #f8f9fb;
+  --color-brand: #1257c7;
+  --color-brand-tint: #eaf1fc;
+  --color-brand-tile: #3b7beb;
+  --color-success: #17794a;
+  --color-success-bg: #e6f4ec;
+  --color-danger: #c0362c;
+  --color-danger-bg: #fbecea;
+
+  --radius-control: 10px;
+  --radius-card: 12px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
