@@ -96,6 +96,6 @@
 **Arquivos:** `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml`, `.github/dependabot.yml`, `README.md`, `docs/adr/0001-stack.md`, `0002-sessoes-no-servidor.md`, `0003-multi-academia.md`.
 
 - [ ] `docker-compose.yml` com Postgres, Redis e Mailpit (portas e volumes nomeados); validar o YAML.
-- [ ] CI: instala com `--frozen-lockfile`, roda `lint`, `typecheck`, `test`, `build`, com Postgres e Redis como serviços; validar o YAML.
+- [ ] CI: instala com `--frozen-lockfile`, roda `lint`, `typecheck`, `test`, `build`; validar o YAML. (Postgres e Redis como serviços entram na fase 1, quando houver teste que precise deles: hoje o banco dos testes é o PGlite.)
 - [ ] Rodar `pnpm check` na raiz. Esperado: tudo verde.
 - [ ] Commit `chore: infraestrutura local, CI e documentação`.
