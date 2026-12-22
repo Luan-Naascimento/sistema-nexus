@@ -65,12 +65,12 @@
 - `loadEnv(source: Record<string, string | undefined>): Env` (lança erro listando as variáveis inválidas)
 - `buildApp(opts: { env: Env; db?: Database }): Promise<FastifyInstance>`
 - `createDb(url: string): { db: Database; close(): Promise<void> }` e `createTestDb(): Promise<{ db: Database; close(): Promise<void> }>` (PGlite)
-- `GET /api/health` → `200 { status: 'ok' }`; `GET /api/ready` → `200 { status: 'ready' }` se o banco responde, `503` com erro padronizado se não
+- `GET /api/health` → `200 { status: 'ok' }`; `GET /api/ready` → `200 { status: 'ready' }` se o banco responde, `503 SERVICE_UNAVAILABLE` (novo código em `ERROR_CODES`) com erro padronizado se não
 
 - [ ] Testes de `loadEnv`: em `production` sem `SESSION_SECRET` falha citando a variável; `SESSION_SECRET` com menos de 32 caracteres falha; em `test` usa padrões; `PORT` vira número.
 - [ ] Testes de rota (`app.inject`): `/api/health` 200; rota inexistente devolve 404 no formato padrão com `requestId`; erro lançado dentro de uma rota devolve 500 com mensagem genérica e sem a palavra `stack`; respostas 200, 404 e 500 trazem `x-content-type-options: nosniff` e `content-security-policy`; `/api/ready` 200 com PGlite e 503 com banco que falha.
-- [ ] Rodar e ver falhar; implementar (Fastify, helmet, cookie, id de requisição, Pino); rodar e ver passar.
-- [ ] `pnpm --filter @nexus/api build` gera `dist/server.js` e `node dist/server.js` responde em `/api/health`.
+- [ ] Rodar e ver falhar; implementar (Fastify, helmet, id de requisição próprio, Pino; cookies ficam para a fase 1); rodar e ver passar.
+- [ ] `pnpm --filter @nexus/api build` gera `dist/server.mjs` e `node dist/server.mjs` responde em `/api/health`.
 - [ ] Commit `feat(api): servidor, ambiente validado, saúde e erros padronizados`.
 
 ### Tarefa 4: Front mínimo com tokens e componentes base
