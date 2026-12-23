@@ -1,6 +1,7 @@
 import { ERROR_CODES } from '@nexus/shared';
 import type { FastifyInstance } from 'fastify';
-import { type Database, pingDatabase } from '../../db/ping.ts';
+import { pingDatabase } from '../../db/ping.ts';
+import type { Database } from '../../db/types.ts';
 import { buildError } from '../../plugins/errors.ts';
 
 export async function healthRoutes(app: FastifyInstance, opts: { db?: Database }): Promise<void> {

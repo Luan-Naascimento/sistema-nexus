@@ -16,7 +16,9 @@
     "format": "biome check --write .",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "infra:up": "docker compose up -d",
-    "infra:down": "docker compose down"
+    "infra:down": "docker compose down",
+    "db:migrate": "pnpm --filter @nexus/api db:migrate",
+    "db:seed": "pnpm --filter @nexus/api db:seed"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

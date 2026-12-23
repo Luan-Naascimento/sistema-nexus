@@ -1,9 +1,14 @@
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+import { MIGRATIONS_FOLDER } from '../db/migrate.ts';
+import type { Database } from '../db/types.ts';
 
-/** Postgres de verdade rodando em memória, para testes que precisam de banco. */
-export async function createTestDb() {
+/** Postgres de verdade rodando em memória, já com as migrações aplicadas. */
+export async function createTestDb(): Promise<{ db: Database; close: () => Promise<void> }> {
   const client = new PGlite();
   await client.waitReady;
-  return { db: drizzle(client), close: () => client.close() };
+  const db = drizzle(client);
+  await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  return { db, close: () => client.close() };
 }

@@ -16,10 +16,19 @@ const envSchema = z
     SESSION_SECRET: z.string().min(32, 'precisa ter no mínimo 32 caracteres').optional(),
     APP_ORIGIN: z.url().default('http://localhost:5173'),
     TURNSTILE_SECRET: z.string().min(1).optional(),
+    /** Quantos proxies confiáveis existem na frente da API (0 = nenhum, o IP vem direto da conexão). */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
-    for (const name of ['DATABASE_URL', 'SESSION_SECRET'] as const) {
+    // Em produção, o limite de tentativas precisa de Redis (compartilhado entre
+    // instâncias) e o Turnstile não pode ficar desligado.
+    for (const name of [
+      'DATABASE_URL',
+      'SESSION_SECRET',
+      'REDIS_URL',
+      'TURNSTILE_SECRET',
+    ] as const) {
       if (env[name] === undefined) {
         ctx.addIssue({ code: 'custom', path: [name], message: 'obrigatória em produção' });
       }

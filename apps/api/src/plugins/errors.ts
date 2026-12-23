@@ -6,6 +6,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   VALIDATION_FAILED: 'Os dados enviados são inválidos.',
   INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
   RATE_LIMITED: 'Muitas tentativas. Aguarde um pouco e tente de novo.',
+  CAPTCHA_REQUIRED: 'Confirme que você não é um robô para continuar.',
+  TICKET_INVALID: 'A verificação expirou. Informe o e-mail de novo.',
   UNAUTHENTICATED: 'Sua sessão não é válida. Entre de novo.',
   FORBIDDEN: 'Você não tem permissão para fazer isso.',
   NOT_FOUND: 'Recurso não encontrado.',
@@ -13,8 +15,40 @@ const MESSAGES: Record<ErrorCode, string> = {
   INTERNAL: 'Algo deu errado. Tente novamente em instantes.',
 };
 
-export function buildError(code: ErrorCode, requestId: string): ApiError {
-  return { error: { code, message: MESSAGES[code], requestId } };
+export function buildError(
+  code: ErrorCode,
+  requestId: string,
+  extra: { message?: string; retryAfterSeconds?: number; captchaRequired?: true } = {},
+): ApiError {
+  const { message, retryAfterSeconds, captchaRequired } = extra;
+  return {
+    error: {
+      code,
+      message: message ?? MESSAGES[code],
+      requestId,
+      ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
+      ...(captchaRequired ? { captchaRequired } : {}),
+    },
+  };
+}
+
+/** Erro esperado, com status HTTP e código do contrato. Quem lança já decidiu a resposta. */
+export class AppError extends Error {
+  readonly status: number;
+  readonly code: ErrorCode;
+  readonly extra: { message?: string; retryAfterSeconds?: number; captchaRequired?: true };
+
+  constructor(
+    status: number,
+    code: ErrorCode,
+    extra: { message?: string; retryAfterSeconds?: number; captchaRequired?: true } = {},
+  ) {
+    super(code);
+    this.name = 'AppError';
+    this.status = status;
+    this.code = code;
+    this.extra = extra;
+  }
 }
 
 function statusOf(error: unknown): number {
@@ -50,6 +84,13 @@ export function registerErrorHandling(app: FastifyInstance): void {
   });
 
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof AppError) {
+      if (error.extra.retryAfterSeconds) {
+        reply.header('retry-after', String(error.extra.retryAfterSeconds));
+      }
+      return reply.status(error.status).send(buildError(error.code, request.id, error.extra));
+    }
+
     if (error instanceof ZodError) {
       return reply.status(400).send(buildError(ERROR_CODES.VALIDATION_FAILED, request.id));
     }
