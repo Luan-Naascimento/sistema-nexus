@@ -1,7 +1,7 @@
 # Serviços de apoio para desenvolvimento local. Só aceitam conexões da própria máquina.
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: nexus
       POSTGRES_PASSWORD: nexus
